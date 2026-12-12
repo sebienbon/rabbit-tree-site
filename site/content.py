@@ -66,7 +66,7 @@ BEDS24_ROOM = "https://beds24.com/booking.php?roomid={}&referer=iframe"
 # x / y / w = centre et largeur en % de l'image d'arbre, releves sur la page Wix d'origine.
 ROOMS = [
     {
-        "slug": "tree-house", "beds24": [("", "353329")], "name": "Tree House", "cat": "Fan dorm",
+        "slug": "tree-house", "beds24": [("", "460595")], "name": "Tree House", "cat": "Fan dorm",
         "badge": "tree-house-rabbit-tree-contour-png.webp", "spiral": "img-14d7de906fbb4c.webp", "spiral_on": True,
         "x": 40.7, "y": 21.9, "w": 14.4,
         "beds": "5 single beds", "air": "Fans", "bath": "Shared bathroom", "sleeps": "1 person per bed",
