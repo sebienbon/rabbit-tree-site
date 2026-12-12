@@ -645,14 +645,23 @@ Check our offers and contact us, we will make the booking for you.</div>
 
 # ============================================================ TRANSPORTS
 TRANSPORT = {
-    "hop": table(["Route", "Public boat (40K)", "Private boat"],
-        [["Gili Meno &rarr; Gili Trawangan", "8.50am, 3.20pm", ("85K, every hour",)],
-         ["Gili Trawangan &rarr; Gili Meno", "9.30am, 4.00pm", ("85K, every hour",)],
-         ["Gili Meno &rarr; Gili Air", "9.50am, 4.20pm", ("85K, every hour",)],
-         ["Gili Air &rarr; Gili Meno", "8.30am, 3.00pm", ("85K, every hour",)]]),
+    # horaires au depart de Gili Meno : tableau du guichet officiel du port (photo de Seb, 12/12/2026) ;
+    # vers Gili Meno : horaires pas encore confirmes, un tiret en attendant
+    "public": table(["Route", "Departures", "Price"],
+        [["Gili Meno &rarr; Gili Trawangan", "8.50am, 11.50am, 3.50pm", ("40K",)],
+         ["Gili Meno &rarr; Gili Air", "9.50am, 12.50pm, 4.50pm", ("40K",)],
+         ["Gili Meno &rarr; Bangsal (Lombok)", "8am, 3.30pm", ("21K",)],
+         ["Gili Meno &rarr; Bangsal (Lombok)", "12.15pm", ("25K",)],
+         ["Bangsal (Lombok) &rarr; Gili Meno", "10am, 2pm, 5pm", ("25K",)],
+         ["Gili Trawangan &rarr; Gili Meno", "&mdash;", ("40K",)],
+         ["Gili Air &rarr; Gili Meno", "&mdash;", ("40K",)]]),
+    "fast": table(["Route", "Departures", "Price"],
+        [["Gili Meno &rarr; Gili Trawangan", "8.30, 9.15, 10.15, 11.15am, 12.15, 1.15, 2.15, 3.15, 4.15, 5.15pm", ("85K",)],
+         ["Gili Meno &rarr; Gili Air and Bangsal (Lombok)", "9.10, 10.10, 11.10am, 12.10, 1.10, 2.10, 3.10, 4.10, 5.10, 5.55pm", ("85K",)],
+         ["Gili Trawangan &rarr; Gili Meno", "&mdash;", ("85K",)],
+         ["Gili Air or Bangsal &rarr; Gili Meno", "&mdash;", ("85K",)]]),
     "lombok": table(["From / to", "Option", "Price"],
-        [["Gili Meno &harr; Bangsal (Lombok)", "Public boat: from Gili Meno 8am, 3.30pm; from Bangsal 10am, 2pm, 5pm", ("25K",)],
-         ["Bangsal &harr; Lombok Airport", "Shuttle per person", ("[[$-Shuttle bangsal Airport|170K]]",)],
+        [["Bangsal &harr; Lombok Airport", "Shuttle per person", ("[[$-Shuttle bangsal Airport|170K]]",)],
          ["Bangsal &harr; Lombok Airport", "Private taxi", ("[[$-Taxi Bangsal / Airport|500K]]",)],
          ["Bangsal &harr; Kuta Lombok", "Shuttle per person", ("[[$-Shuttle Bangsal / Kuta|160K]]",)],
          ["Bangsal &harr; Kuta Lombok", "Private taxi", ("[[$-Taxi Bangsal / Kuta|500K]]",)],
@@ -707,11 +716,15 @@ timetable below, updated every night.</div>
 </section>
 """ + deco_of("transports") + gal_of("transports", "") + """
 <section><h2>Gili island hopping</h2>
-<p>Public boats run twice a day in each direction for 40K; private boats run every hour for 85K.</p>
-""" + TRANSPORT["hop"] + """</section>
+<p>Boats link Gili Meno with Gili Trawangan, Gili Air and Bangsal (Lombok) every day. Departures from Gili Meno are those of the
+harbour ticket office; the times towards Gili Meno are coming soon. Buy your ticket and check in at the harbour ticket office
+20 minutes before departure.</p>
+<h3>Public boat</h3>
+""" + TRANSPORT["public"] + """
+<h3>Fast boat</h3>
+""" + TRANSPORT["fast"] + """</section>
 <section><h2>To and from Lombok</h2>
-<p>Public boats link Gili Meno and Bangsal every day for 25K: from Gili Meno at 8am and 3.30pm, from Bangsal at 10am, 2pm and 5pm.
-To go to or leave Bangsal we have special prices for shuttles and taxis.</p>
+<p>From Bangsal harbour, we have special prices for shuttles and taxis to the rest of Lombok.</p>
 """ + TRANSPORT["lombok"] + """</section>
 <section><h2>To and from Bali</h2>
 <p><b>Send us a WhatsApp, your ticket is booked in two minutes</b> (or just ask at the reception), and we handle the rest: pick-up, check-in at the harbour, and a phone
