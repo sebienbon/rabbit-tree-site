@@ -289,7 +289,7 @@ def render(rel_path, title, body, desc="", bodyclass="page"):
     if pre:
         body = body.replace('src="images/', 'src="' + pre + 'images/')
         body = body.replace('href="images/', 'href="' + pre + 'images/')
-    head = HEAD.format(title=esc(title), desc=esc(desc or DEFAULT_DESC), css=pre + "css/style.css?v=43",
+    head = HEAD.format(title=esc(title), desc=esc(desc or DEFAULT_DESC), css=pre + "css/style.css?v=47",
                        fav=pre + "images/" + FAVICON, brand=pre, nav="".join(items),
                        cta=pre + "reservations/", bodyclass=bodyclass, font=pre + "fonts/alice-in-wonderland.woff2", paper=pre + "images/paper-bg.webp",
                        og=SITE_URL + "images/" + OG_IMAGE,
@@ -680,6 +680,68 @@ TRANSPORT = {
 }
 
 
+# ---- presentation visuelle des bateaux et transferts (cartes, horaires en pastilles, petite carte des iles)
+BOATS = [
+    # (destination, ile, [(type, prix, [horaires], note)])  -- au depart de Gili Meno, guichet du port (12/12/2026)
+    ("Gili Trawangan", "img-d29777841ce95c.webp", [
+        ("Public boat", "40K", ["8.50am", "11.50am", "3.50pm"], ""),
+        ("Fast boat", "85K", ["8.30", "9.15", "10.15", "11.15am", "12.15", "1.15", "2.15", "3.15", "4.15", "5.15pm"], "")]),
+    ("Gili Air", "img-121d6a2f428c5c.webp", [
+        ("Public boat", "40K", ["9.50am", "12.50pm", "4.50pm"], ""),
+        ("Fast boat", "85K", ["9.10", "10.10", "11.10am", "12.10", "1.10", "2.10", "3.10", "4.10", "5.10", "5.55pm"], "goes on to Bangsal")]),
+    ("Bangsal (Lombok)", "img-5fa80967955b6c.webp", [
+        ("Public boat", "21K", ["8am", "3.30pm"], ""),
+        ("Public boat", "25K", ["12.15pm"], ""),
+        ("Fast boat", "85K", ["9.10", "10.10", "11.10am", "12.10", "1.10", "2.10", "3.10", "4.10", "5.10", "5.55pm"], "via Gili Air")]),
+]
+BOATS_IN = [   # vers Gili Meno
+    ("From Bangsal (Lombok)", [("Public boat", "25K", ["10am", "2pm", "5pm"], "")]),
+    ("From Gili Trawangan", [("Public boat", "40K", [], ""), ("Fast boat", "85K", [], "")]),
+    ("From Gili Air", [("Public boat", "40K", [], ""), ("Fast boat", "85K", [], "")]),
+]
+TRANSFERS = [  # depuis Bangsal : (destination, shuttle, taxi)
+    ("Lombok Airport", "[[$-Shuttle bangsal Airport|170K]]", "[[$-Taxi Bangsal / Airport|500K]]"),
+    ("Kuta Lombok", "[[$-Shuttle Bangsal / Kuta|160K]]", "[[$-Taxi Bangsal / Kuta|500K]]"),
+    ("Senggigi or Mataram", "[[$-Shuttle Senggigi or Mataram|115K]]", "[[$-Taxi Bangsal / Senggigi|250K]]"),
+    ("Tetebatu", "", "[[$-Taxi Tetebatu|450K]]"),
+    ("Selong Belanak", "", "[[$-Taxi bangsal to selong belanak|500K]]"),
+]
+
+
+def _panel(title, note, rows):
+    """Un panneau sobre : une ligne par trajet, horaires en texte, prix en etiquette."""
+    trs = "".join(
+        '<tr{cls}><th scope="row">{r}</th><td class="tt-times">{t}</td><td class="tt-price"><span class="px">{p}</span></td></tr>'.format(
+            cls=' class="soon"' if not times else "", r=route,
+            t="".join('<span class="t">{}</span>'.format(x) for x in times) if times else "coming soon", p=price)
+        for route, times, price in rows)
+    return ('<div class="boat-panel"><div class="bp-head"><h3>{}</h3><span>{}</span></div>'
+            '<table class="bp-table"><tbody>{}</tbody></table></div>').format(title, note, trs)
+
+
+def boats_html():
+    pub = _panel("Public boat", "the cheap local boat", [
+        ("Gili Meno &rarr; Gili Trawangan", ["8.50am", "11.50am", "3.50pm"], "40K"),
+        ("Gili Meno &rarr; Gili Air", ["9.50am", "12.50pm", "4.50pm"], "40K"),
+        ("Gili Meno &rarr; Bangsal (Lombok)", ["8am", "3.30pm"], "21K"),
+        ("Gili Meno &rarr; Bangsal (Lombok)", ["12.15pm"], "25K"),
+        ("Bangsal (Lombok) &rarr; Gili Meno", ["10am", "2pm", "5pm"], "25K"),
+        ("Gili Trawangan &rarr; Gili Meno", [], "40K"),
+        ("Gili Air &rarr; Gili Meno", [], "40K")])
+    fast = _panel("Fast boat", "faster, more departures", [
+        ("Gili Meno &rarr; Gili Trawangan", ["8.30", "9.15", "10.15", "11.15am", "12.15", "1.15", "2.15", "3.15", "4.15", "5.15pm"], "85K"),
+        ("Gili Meno &rarr; Gili Air &rarr; Bangsal", ["9.10", "10.10", "11.10am", "12.10", "1.10", "2.10", "3.10", "4.10", "5.10", "5.55pm"], "85K"),
+        ("Gili Trawangan &rarr; Gili Meno", [], "85K"),
+        ("Gili Air or Bangsal &rarr; Gili Meno", [], "85K")])
+    return ('<p class="bp-tip">Ticket and check-in at the harbour ticket office, 20 minutes before departure.</p>'
+            '<div class="boat-panels">' + pub + fast + '</div>')
+
+
+def transfers_html():
+    return table(["From Bangsal to", "Shuttle, per person", "Private taxi"],
+                 [[d, (s,) if s else "&mdash;", (t,)] for d, s, t in TRANSFERS])
+
+
 def wijaya_table():
     """Horaires Wijaya Perkasa (data/wijaya.json, mis a jour chaque nuit par tools/wijaya.py)."""
     try:
@@ -716,16 +778,12 @@ timetable below, updated every night.</div>
 </section>
 """ + deco_of("transports") + gal_of("transports", "") + """
 <section><h2>Gili island hopping</h2>
-<p>Boats link Gili Meno with Gili Trawangan, Gili Air and Bangsal (Lombok) every day. Departures from Gili Meno are those of the
-harbour ticket office; the times towards Gili Meno are coming soon. Buy your ticket and check in at the harbour ticket office
-20 minutes before departure.</p>
-<h3>Public boat</h3>
-""" + TRANSPORT["public"] + """
-<h3>Fast boat</h3>
-""" + TRANSPORT["fast"] + """</section>
+<p>Boats link Gili Meno with Gili Trawangan, Gili Air and Bangsal (Lombok) every day. The departures from Gili Meno are those
+of the harbour ticket office; the times towards Gili Meno are coming soon.</p>
+""" + boats_html() + """</section>
 <section><h2>To and from Lombok</h2>
 <p>From Bangsal harbour, we have special prices for shuttles and taxis to the rest of Lombok.</p>
-""" + TRANSPORT["lombok"] + """</section>
+""" + transfers_html() + """</section>
 <section><h2>To and from Bali</h2>
 <p><b>Send us a WhatsApp, your ticket is booked in two minutes</b> (or just ask at the reception), and we handle the rest: pick-up, check-in at the harbour, and a phone
 call to the boat company if anything is late or cancelled. Same price as on the boat company's own website. The two-way

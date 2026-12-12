@@ -591,3 +591,28 @@ footer {
   transform: translateY(105%); transition: transform .3s cubic-bezier(.55,0,.85,.4); filter: none; animation: none; }
 .scene .spot .ears.out img { transform: translateY(0); transition: transform .26s cubic-bezier(.2,1.5,.45,1); animation: ears-twitch .45s .25s ease-in-out; }
 @keyframes ears-twitch { 0%, 30%, 60%, 100% { rotate: 0deg; } 40% { rotate: -6deg; } 50% { rotate: 5deg; } }
+
+/* ---------- Transports : deux panneaux sobres (bateau public / fast boat) ---------- */
+.bp-tip { font-size: 14.5px; color: var(--ink-soft); margin: -4px 0 18px; }
+.boat-panels { display: grid; gap: 26px; }
+.boat-panel { background: rgba(255,248,224,.8); border: 2px solid var(--ink); border-radius: 16px 11px 18px 12px; overflow: hidden; box-shadow: 4px 4px 0 rgba(28,26,23,.15); }
+.bp-head { display: flex; align-items: baseline; gap: 12px; padding: 12px 20px 10px; border-bottom: 2px solid var(--ink); background: rgba(29,111,120,.1); }
+.bp-head h3 { margin: 0; font: 400 1.7rem/1 var(--f-title); color: var(--ink-title); }
+.bp-head span { font: 700 1.15rem/1 var(--f-hand); letter-spacing: .05em; color: #1d6f78; }
+.bp-table { width: 100%; border-collapse: collapse; margin: 0; }
+.bp-table th, .bp-table td { padding: 12px 20px; border-bottom: 1.5px dashed var(--line); text-align: left; vertical-align: middle; font-size: 15px; }
+.bp-table tr:last-child th, .bp-table tr:last-child td { border-bottom: 0; }
+.bp-table th { font-family: var(--f-body); font-weight: 700; letter-spacing: 0; text-transform: none; width: 34%; color: var(--ink); }
+.bp-table .tt-times { font-variant-numeric: tabular-nums; line-height: 1.7; }
+.bp-table .tt-times .t { display: inline-block; white-space: nowrap; }
+.bp-table .tt-times .t:not(:last-child)::after { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #1d6f78; margin: 0 10px; vertical-align: middle; }
+.bp-table .tt-price { width: 70px; text-align: right; }
+.bp-table tr.soon th, .bp-table tr.soon .tt-times { color: var(--ink-soft); font-weight: 400; }
+.bp-table tr.soon .tt-times { font-style: italic; }
+@media (max-width: 560px) {
+  .bp-table tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 16px; border-bottom: 1.5px dashed var(--line); }
+  .bp-table tr:last-child { border-bottom: 0; }
+  .bp-table th, .bp-table td { padding: 0; border: 0; width: auto; }
+  .bp-table .tt-times { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; font-size: 15px; }
+  .bp-head { padding: 10px 16px; }
+}
