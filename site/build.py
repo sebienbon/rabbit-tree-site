@@ -289,7 +289,7 @@ def render(rel_path, title, body, desc="", bodyclass="page"):
     if pre:
         body = body.replace('src="images/', 'src="' + pre + 'images/')
         body = body.replace('href="images/', 'href="' + pre + 'images/')
-    head = HEAD.format(title=esc(title), desc=esc(desc or DEFAULT_DESC), css=pre + "css/style.css?v=47",
+    head = HEAD.format(title=esc(title), desc=esc(desc or DEFAULT_DESC), css=pre + "css/style.css?v=51",
                        fav=pre + "images/" + FAVICON, brand=pre, nav="".join(items),
                        cta=pre + "reservations/", bodyclass=bodyclass, font=pre + "fonts/alice-in-wonderland.woff2", paper=pre + "images/paper-bg.webp",
                        og=SITE_URL + "images/" + OG_IMAGE,
@@ -297,7 +297,7 @@ def render(rel_path, title, body, desc="", bodyclass="page"):
     foot = FOOT.format(tel=HOSTEL["phone_tel"], phone=esc(HOSTEL["phone_display"]), wa=HOSTEL["whatsapp"],
                        maps=HOSTEL["maps"], addr=esc(HOSTEL["address"]), mail=HOSTEL["email"],
                        ig=HOSTEL["instagram"], fb=HOSTEL["facebook"], ta=HOSTEL["tripadvisor"],
-                       info=info, js=pre + "js/main.js?v=38", bk=HOSTEL["booking"], hw=HOSTEL["hostelworld"])
+                       info=info, js=pre + "js/main.js?v=39", bk=HOSTEL["booking"], hw=HOSTEL["hostelworld"])
     return head + body + foot
 
 
@@ -602,19 +602,14 @@ def build_story():
 def build_howto():
     body = head("How To Get Here", "And how to find us once you are on the island") + """
 <section class="narrow">
-<div class="note">The Rabbit Tree team works hard to get you the best prices and keep you away from scams.
-Check our offers and contact us, we will make the booking for you.</div>
 <h2>Coming to Gili Meno</h2>
-<h3>From Bali (South Bali, Amed, Sanur, Nusa Penida...)</h3>
-""" + ul(["Every day: a minibus picks you up in the biggest cities of Bali to reach Padang Bai.",
-          "Then a daily ferry to Gili Trawangan (or Gili Air), and a local boat on to Gili Meno.",
-          "We have the cheapest prices possible, have a look and ask us."]) + """
-<h3>From Gili Trawangan</h3>
-""" + ul(["Daily public boat at 09:30 and 16:00 — 40,000 IDR.",
-          "Every hour by fast boat — 85,000 IDR."]) + """
-<h3>From Lombok (Bangsal)</h3>
-""" + ul(["Public boat at 10:00, 14:00 and 17:00 — 25,000 IDR.",
-          "Every hour by fast boat — 85,000 IDR."]) + """
+<p>All the boats, times and prices are on one page, <a href="[[transports]]">Transports</a>. In short:</p>
+<div class="come-grid">
+  <a class="come-card" href="[[transports]]#bali"><h3>From Bali</h3><p>Fast boat from Padang Bai, Sanur or Nusa Penida, straight to Gili Meno.</p><span>Bali boats &rarr;</span></a>
+  <a class="come-card" href="[[transports]]#gilis"><h3>From Lombok</h3><p>Public boat or fast boat from Bangsal harbour.</p><span>Boats from Bangsal &rarr;</span></a>
+  <a class="come-card" href="[[transports]]#gilis"><h3>From Gili T or Gili Air</h3><p>Public boat or fast boat between the islands.</p><span>Island hopping &rarr;</span></a>
+</div>
+<p>Send us a WhatsApp and we book your boat for you, at the best price and without scams.</p>
 <h2>How to find The Rabbit Tree</h2>
 <h3>Once on Gili Meno</h3>
 """ + para("Once arrived at the Gili Meno harbour, turn right and follow the coast road until you reach "
@@ -634,13 +629,13 @@ Check our offers and contact us, we will make the booking for you.</div>
     <div class="card"><h3>Karma Reef</h3><p>Follow the coast until Karma Reef restaurant, then left and right behind it.</p></div>
     <div class="card"><h3>The signposted tree</h3><p>Reach the tree covered in signs; take the left for The Rabbit Tree, 5 minutes on foot.</p></div>
   </div>
-  <div class="btn-row"><a class="btn" href="[[transports]]">All the boats and prices</a>
+  <div class="btn-row"><a class="btn" href="[[transports]]">Boats, times and prices</a>
   <a class="btn" href="[[activities]]">What to do here</a></div>
 </section>
 """
     body = body.format(maps=HOSTEL["maps"], phone=HOSTEL["phone_display"], phone_link="tel:" + HOSTEL["phone_tel"])
     return write("how-to-get-here/index.html", "How To Get Here | The Rabbit Tree Hostel, Gili Meno", body,
-                 "Boats from Bali, Lombok and Gili Trawangan to Gili Meno, and walking directions from the harbour to The Rabbit Tree.")
+                 "How to reach Gili Meno from Bali, Lombok or the other Gilis, and walking directions from the harbour to The Rabbit Tree.")
 
 
 # ============================================================ TRANSPORTS
@@ -708,33 +703,40 @@ TRANSFERS = [  # depuis Bangsal : (destination, shuttle, taxi)
 ]
 
 
-def _panel(title, note, rows):
-    """Un panneau sobre : une ligne par trajet, horaires en texte, prix en etiquette."""
-    trs = "".join(
-        '<tr{cls}><th scope="row">{r}</th><td class="tt-times">{t}</td><td class="tt-price"><span class="px">{p}</span></td></tr>'.format(
-            cls=' class="soon"' if not times else "", r=route,
-            t="".join('<span class="t">{}</span>'.format(x) for x in times) if times else "coming soon", p=price)
-        for route, times, price in rows)
-    return ('<div class="boat-panel"><div class="bp-head"><h3>{}</h3><span>{}</span></div>'
-            '<table class="bp-table"><tbody>{}</tbody></table></div>').format(title, note, trs)
+# Horaires du port (tableaux officiels, photos de Seb du 12/12 et du 14/12/2026) : heures de DEPART du port de gauche.
+BOAT_GROUPS = [
+    ("Public boat", "the cheapest way", "pub", [
+        ("Gili Meno &rarr; Gili Trawangan", "", "08:50 11:50 15:50", "40K"),
+        ("Gili Meno &rarr; Gili Air", "", "09:50 12:50 16:50", "40K"),
+        ("Gili Meno &rarr; Bangsal", "", "08:00 15:30", "21K"),
+        ("Gili Meno &rarr; Bangsal", "", "12:15", "25K"),
+        ("Bangsal &rarr; Gili Meno", "plus one boat in the morning, around 10:00 or 11:00: check at Bangsal", "14:00 17:00", "25K"),
+        ("Gili Trawangan or Gili Air &rarr; Gili Meno", "", "", ""),
+    ]),
+    ("Fast boat", "about every hour", "fast", [
+        ("Gili Meno &rarr; Gili Trawangan", "", "08:30 09:15 10:15 11:15 12:15 13:15 14:15 15:15 16:15 17:15", "85K"),
+        ("Gili Meno &rarr; Gili Air &rarr; Bangsal", "", "09:10 10:10 11:10 12:10 13:10 14:10 15:10 16:10 17:10 17:55", "85K"),
+        ("Bangsal &rarr; Gili Meno", "via Gili Air", "08:15 09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:00", "85K"),
+        ("Gili Trawangan &rarr; Gili Meno", "", "09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:00 17:45", "85K"),
+        ("Gili Air &rarr; Gili Meno", "", "", ""),
+    ]),
+]
 
 
 def boats_html():
-    pub = _panel("Public boat", "the cheap local boat", [
-        ("Gili Meno &rarr; Gili Trawangan", ["8.50am", "11.50am", "3.50pm"], "40K"),
-        ("Gili Meno &rarr; Gili Air", ["9.50am", "12.50pm", "4.50pm"], "40K"),
-        ("Gili Meno &rarr; Bangsal (Lombok)", ["8am", "3.30pm"], "21K"),
-        ("Gili Meno &rarr; Bangsal (Lombok)", ["12.15pm"], "25K"),
-        ("Bangsal (Lombok) &rarr; Gili Meno", ["10am", "2pm", "5pm"], "25K"),
-        ("Gili Trawangan &rarr; Gili Meno", [], "40K"),
-        ("Gili Air &rarr; Gili Meno", [], "40K")])
-    fast = _panel("Fast boat", "faster, more departures", [
-        ("Gili Meno &rarr; Gili Trawangan", ["8.30", "9.15", "10.15", "11.15am", "12.15", "1.15", "2.15", "3.15", "4.15", "5.15pm"], "85K"),
-        ("Gili Meno &rarr; Gili Air &rarr; Bangsal", ["9.10", "10.10", "11.10am", "12.10", "1.10", "2.10", "3.10", "4.10", "5.10", "5.55pm"], "85K"),
-        ("Gili Trawangan &rarr; Gili Meno", [], "85K"),
-        ("Gili Air or Bangsal &rarr; Gili Meno", [], "85K")])
-    return ('<p class="bp-tip">Ticket and check-in at the harbour ticket office, 20 minutes before departure.</p>'
-            '<div class="boat-panels">' + pub + fast + '</div>')
+    """Un seul tableau compact : deux groupes (bateau public, fast boat), une ligne par trajet."""
+    out = []
+    for name, tag, cls, rows in BOAT_GROUPS:
+        out.append('<div class="bg-head {}"><b>{}</b><span>{}</span></div>'.format(cls, name, tag))
+        for route, note, times, price in rows:
+            out.append('<div class="bg-row{soon}"><div class="bg-route">{r}</div><div class="bg-times">{t}{n}</div>{p}</div>'.format(
+                soon="" if times else " soon", r=route,
+                t=" ".join("<time>{}</time>".format(x) for x in times.split()) if times else "<em>times coming soon</em>",
+                n="<small>{}</small>".format(note) if note else "",
+                p='<span class="px">{}</span>'.format(price) if price else "<span></span>"))
+    return ('<p class="bg-note">Departure times from the first harbour named, price per person (harbour ticket office boards, '
+            'December 2026). Buy your ticket at the harbour 20 minutes before; times can change with the sea.</p>'
+            '<div class="boat-grid">' + "".join(out) + "</div>")
 
 
 def transfers_html():
@@ -773,25 +775,28 @@ def build_transports():
 """ + para("It is very easy to travel between the Gilis, and we have bargained for you to get cheaper "
            "transportation, or at least the same price as anybody else here. So do not hesitate to contact us "
            "to book your ticket. It would be a shame to miss it.") + """
-<div class="note">Fast boats link Gili Meno and Bali (Padang Bai, Sanur, Nusa Penida) several times a day: see the
-timetable below, updated every night.</div>
 </section>
 """ + deco_of("transports") + gal_of("transports", "") + """
-<section><h2>Gili island hopping</h2>
-<p>Boats link Gili Meno with Gili Trawangan, Gili Air and Bangsal (Lombok) every day. The departures from Gili Meno are those
-of the harbour ticket office; the times towards Gili Meno are coming soon.</p>
-""" + boats_html() + """</section>
-<section><h2>To and from Lombok</h2>
-<p>From Bangsal harbour, we have special prices for shuttles and taxis to the rest of Lombok.</p>
-""" + transfers_html() + """</section>
-<section><h2>To and from Bali</h2>
+<section class="folds">
+<p class="fold-hint">Where are you going? Tap to open.</p>
+<details class="fold" id="gilis"><summary><b>Gili T, Gili Air and Lombok</b><span>public boat and fast boat, times and prices</span></summary>
+<div class="fold-body">
+""" + boats_html() + """</div></details>
+<details class="fold" id="bali"><summary><b>Bali</b><span>fast boats to Padang Bai, Sanur, Nusa Penida</span></summary>
+<div class="fold-body">
 <p><b>Send us a WhatsApp, your ticket is booked in two minutes</b> (or just ask at the reception), and we handle the rest: pick-up, check-in at the harbour, and a phone
 call to the boat company if anything is late or cancelled. Same price as on the boat company's own website. The two-way
 ticket is cheaper if you already know you will come back to Bali, and it is an open date return, so you do not need to
 decide when you leave us.</p>
 """ + TRANSPORT["bali"] + wijaya_table() + """
 <p>You can also go directly to and from other places in Bali:</p>
-""" + TRANSPORT["elsewhere"] + """
+""" + TRANSPORT["elsewhere"] + """</div></details>
+<details class="fold" id="lombok"><summary><b>Taxis and shuttles on Lombok</b><span>from Bangsal to the airport, Kuta, Senggigi…</span></summary>
+<div class="fold-body">
+<p>From Bangsal harbour, we have special prices for shuttles and taxis to the rest of Lombok.</p>
+""" + transfers_html() + """</div></details>
+</section>
+<section>
 <form class="wa-form" id="book-boat" data-wa="{wa}">
   <h3>Book your boat on WhatsApp</h3>
   <p>Fill in what you know, press the button: WhatsApp opens with your message ready, you just hit send.</p>

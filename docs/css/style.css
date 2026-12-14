@@ -592,27 +592,53 @@ footer {
 .scene .spot .ears.out img { transform: translateY(0); transition: transform .26s cubic-bezier(.2,1.5,.45,1); animation: ears-twitch .45s .25s ease-in-out; }
 @keyframes ears-twitch { 0%, 30%, 60%, 100% { rotate: 0deg; } 40% { rotate: -6deg; } 50% { rotate: 5deg; } }
 
-/* ---------- Transports : deux panneaux sobres (bateau public / fast boat) ---------- */
-.bp-tip { font-size: 14.5px; color: var(--ink-soft); margin: -4px 0 18px; }
-.boat-panels { display: grid; gap: 26px; }
-.boat-panel { background: rgba(255,248,224,.8); border: 2px solid var(--ink); border-radius: 16px 11px 18px 12px; overflow: hidden; box-shadow: 4px 4px 0 rgba(28,26,23,.15); }
-.bp-head { display: flex; align-items: baseline; gap: 12px; padding: 12px 20px 10px; border-bottom: 2px solid var(--ink); background: rgba(29,111,120,.1); }
-.bp-head h3 { margin: 0; font: 400 1.7rem/1 var(--f-title); color: var(--ink-title); }
-.bp-head span { font: 700 1.15rem/1 var(--f-hand); letter-spacing: .05em; color: #1d6f78; }
-.bp-table { width: 100%; border-collapse: collapse; margin: 0; }
-.bp-table th, .bp-table td { padding: 12px 20px; border-bottom: 1.5px dashed var(--line); text-align: left; vertical-align: middle; font-size: 15px; }
-.bp-table tr:last-child th, .bp-table tr:last-child td { border-bottom: 0; }
-.bp-table th { font-family: var(--f-body); font-weight: 700; letter-spacing: 0; text-transform: none; width: 34%; color: var(--ink); }
-.bp-table .tt-times { font-variant-numeric: tabular-nums; line-height: 1.7; }
-.bp-table .tt-times .t { display: inline-block; white-space: nowrap; }
-.bp-table .tt-times .t:not(:last-child)::after { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #1d6f78; margin: 0 10px; vertical-align: middle; }
-.bp-table .tt-price { width: 70px; text-align: right; }
-.bp-table tr.soon th, .bp-table tr.soon .tt-times { color: var(--ink-soft); font-weight: 400; }
-.bp-table tr.soon .tt-times { font-style: italic; }
-@media (max-width: 560px) {
-  .bp-table tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 16px; border-bottom: 1.5px dashed var(--line); }
-  .bp-table tr:last-child { border-bottom: 0; }
-  .bp-table th, .bp-table td { padding: 0; border: 0; width: auto; }
-  .bp-table .tt-times { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; font-size: 15px; }
-  .bp-head { padding: 10px 16px; }
+/* ---------- Transports : un seul tableau compact des bateaux ---------- */
+.bg-note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 12px; }
+.boat-grid { background: #fffaf0; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 4px 4px 0 rgba(28,26,23,.13); }
+.bg-head { display: flex; align-items: baseline; gap: 10px; padding: 7px 16px 6px; border-bottom: 2px solid var(--ink); }
+.bg-head:not(:first-child) { border-top: 2px solid var(--ink); }
+.bg-head b { font: 400 1.35rem/1.1 var(--f-title); color: var(--ink-title); }
+.bg-head span { font: 700 1.05rem/1 var(--f-hand); letter-spacing: .05em; }
+.bg-head.pub { background: #dcebe6; } .bg-head.pub span { color: #1d6f78; }
+.bg-head.fast { background: #e6e3c6; } .bg-head.fast span { color: var(--accent); }
+.bg-row { display: grid; grid-template-columns: minmax(200px, 30%) 1fr 54px; gap: 2px 14px; align-items: center; padding: 8px 16px; border-bottom: 1px solid #ece2c8; }
+.bg-row:last-child { border-bottom: 0; }
+.bg-route { font: 700 15px/1.3 var(--f-body); color: #22201b; }
+.bg-times { font: 500 14.5px/1.55 var(--f-body); font-variant-numeric: tabular-nums; color: #22201b; }
+.bg-times time { display: inline-block; margin-right: 9px; }
+.bg-times small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); }
+.bg-times em { font-size: 13.5px; color: var(--ink-soft); }
+.bg-row .px { justify-self: end; font-size: 1.05rem; margin: 0; }
+.bg-row.soon .bg-route { font-weight: 500; color: var(--ink-soft); }
+@media (max-width: 640px) {
+  .bg-row { grid-template-columns: 1fr auto; padding: 8px 12px; }
+  .bg-times { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
+  .bg-times time { margin-right: 8px; }
+  .bg-row .px { grid-column: 2; grid-row: 1; }
+  .bg-row.soon { grid-template-columns: 1fr; } .bg-row.soon > span { display: none; }
+  .bg-head { padding: 6px 12px 5px; }
 }
+/* How to get here : renvoi vers Transports (pas de doublon d'horaires) */
+.come-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; margin: 12px 0 16px; }
+.come-card { display: block; text-decoration: none; color: var(--ink); background: rgba(255,248,224,.8); border: 2px solid var(--ink); border-radius: 14px 10px 16px 11px; padding: 14px 16px; box-shadow: 4px 4px 0 rgba(28,26,23,.15); transition: transform .2s; }
+.come-card:hover { transform: translateY(-3px) rotate(-.5deg); }
+.come-card h3 { margin: 0 0 6px; font: 400 1.4rem/1.1 var(--f-title); color: var(--ink-title); }
+.come-card p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; }
+.come-card span { font: 700 1.15rem/1 var(--f-hand); letter-spacing: .05em; color: var(--accent); }
+
+/* ---------- volets depliants (page Transports) ---------- */
+.fold-hint { font: 700 1.4rem/1.2 var(--f-hand); letter-spacing: .05em; color: #1d6f78; text-align: center; margin: 0; }
+.folds { display: grid; gap: 14px; }
+.fold { background: rgba(255,248,224,.85); border: 2px solid var(--ink); border-radius: 16px 11px 18px 12px; box-shadow: 4px 4px 0 rgba(28,26,23,.15); scroll-margin-top: 90px; }
+.fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 14px 18px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary b { font: 400 1.6rem/1.1 var(--f-title); color: var(--ink-title); }
+.fold > summary span { grid-column: 1; font: 700 1.15rem/1.15 var(--f-hand); letter-spacing: .04em; color: #1d6f78; }
+.fold > summary::after { content: "+"; grid-column: 2; grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); background: #fffdf3;
+  display: flex; align-items: center; justify-content: center; font: 700 1.6rem/1 var(--f-body); box-shadow: 2px 2px 0 var(--ink); transition: transform .25s; }
+.fold[open] > summary::after { content: "\2212"; transform: rotate(180deg); }
+.fold[open] > summary { border-bottom: 2px dashed var(--line); }
+.fold-body { padding: 14px 18px 18px; }
+.fold-body > :first-child { margin-top: 0; }
+.fold .boat-grid, .fold .wa-form { box-shadow: none; }
+@media (max-width: 640px) { .fold > summary { padding: 12px 14px; } .fold-body { padding: 12px 10px 14px; } .fold > summary b { font-size: 1.4rem; } }

@@ -508,3 +508,19 @@
   }
   [].slice.call(document.querySelectorAll(".scene a.spot")).forEach(function (s) { s.addEventListener("mouseenter", pop); });
 })();
+
+/* 9. Volets depliants (Transports) : un lien vers #bali, #gilis ou #lombok ouvre le bon volet ;
+   ouvrir un volet referme les autres. */
+(function () {
+  var folds = [].slice.call(document.querySelectorAll("details.fold"));
+  if (!folds.length) return;
+  function fromHash() {
+    var el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === "DETAILS") { el.open = true; setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 60); }
+  }
+  folds.forEach(function (d) {
+    d.addEventListener("toggle", function () { if (d.open) folds.forEach(function (o) { if (o !== d) o.open = false; }); });
+  });
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
