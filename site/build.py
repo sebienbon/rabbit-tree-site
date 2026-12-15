@@ -710,7 +710,7 @@ BOAT_GROUPS = [
         ("Gili Meno &rarr; Gili Air", "", "09:50 12:50 16:50", "40K"),
         ("Gili Meno &rarr; Bangsal", "", "08:00 15:30", "21K"),
         ("Gili Meno &rarr; Bangsal", "", "12:15", "25K"),
-        ("Bangsal &rarr; Gili Meno", "plus one boat in the morning, around 10:00 or 11:00: check at Bangsal", "14:00 17:00", "25K"),
+        ("Bangsal &rarr; Gili Meno", "", "09:00 11:00 14:00 17:00", "25K"),
         ("Gili Trawangan or Gili Air &rarr; Gili Meno", "", "", ""),
     ]),
     ("Fast boat", "about every hour", "fast", [
